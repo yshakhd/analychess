@@ -1,0 +1,21 @@
+# Postmortem, the chess coach, without its conversation mode. Source: chess-coach/ on the Arch desktop (pi/deploy.sh).
+# Listens on the Pi itself only; `tailscale serve` puts it on the tailnet over https.
+services:
+  postmortem:
+    image: node:22-alpine
+    restart: unless-stopped
+    init: true
+    user: node
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    working_dir: /app
+    command: node server.mjs
+    environment:
+      HOST: 0.0.0.0
+      COACH: "off"
+      DATA_DIR: /data      # games and progress, shared by every device
+    ports: ["127.0.0.1:4180:4180"]
+    volumes:
+      - ./app:/app:ro
+      - ./data:/data
